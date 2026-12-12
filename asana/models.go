@@ -11,7 +11,7 @@ type AsanaResourceReference struct {
 }
 
 type AsanaEntityRef struct {
-	GID  string      `json:"gid`
+	GID  string      `json:"gid"`
 	User AsanaEntity `json:"user"`
 }
 
@@ -62,39 +62,39 @@ func (v *AsanaDateValue) Value() (time.Time, error) {
 }
 
 type AsanaCustomField struct {
-	GID                     string                  `json:"gid"`
-	ResouceType             string                  `json:"resource_type"`
-	Name                    string                  `json:"name"`                //Name of the custom field
-	Type                    *string                 `json:"type"`                //Deprecated: new integrations should prefer the resource_subtype field
-	EnumOptions             *[]AsanaEnumOption      `json:"enum_options"`        //Allowed options for an enum type field
-	Enabled                 bool                    `json:"enabled"`             //Whether the custom field is enabled or not
-	RepresentationType      string                  `json:"representation_type"` //text enum multi_enum number date people formula custom_id reference
-	IdPrefix                *string                 `json:"id_prefix"`           //This field is the unique custom ID string for the custom field.
-	InputRestrictions       *[]string               `json:"input_restrictions"`  //Only relevant for custom fields of type reference; task project portfolio goal team record note customrecordtype commandticket serviceticket contact release article page meeting artifact
-	IsFormulaField          bool                    `json:"is_formula_field"`
-	IsLookupField           bool                    `json:"is_lookup_field"`
-	DateValue               *AsanaDateValue         `json:"date_value"`             // Only relevant for custom fields of type "date"
-	EnumValue               *AsanaEnumOption        `json:"enum_value"`             //Only relevant for custom fields of type "enum"
-	MultiEnumValues         *[]AsanaEnumOption      `json:"multi_enum_values"`      // Only relevant for "enum"
-	NumberValue             *float64                `json:"number_value"`           // Only relevant for "number"
-	TextValue               *string                 `json:"text_value"`             //Only relevant for "text"
-	DisplayValue            *string                 `json:"display_value"`          // String that is set for whatever value is in use
-	Description             *string                 `json:"description"`            //Description of the field (opt-in)
-	Precision               *int32                  `json:"precision"`              //Only relevant for "number" - round decimal to this many dp
-	Format                  *string                 `json:"format"`                 // currency identifier percentage custom duration none
-	CurrencyCode            *string                 `json:"currency_code"`          // ISO 4217 currency code, only relevant if the type is "currency"
-	CustomLabel             *string                 `json:"custom_label"`           // This is the string that appears next to the custom field value. This will be null if the format is not custom.
-	CustomLabelPosition     *string                 `json:"custom_label_position"`  // prefix suffix null
-	IsGlobalToWorkspace     bool                    `json:"is_global_to_workspace"` //This flag describes whether this custom field is available to every container in the workspace. Before project-specific custom fields, this field was always true.
-	HasNotificationsEnabled bool                    `json:"has_notifications_enabled"`
-	IsValueReadOnly         bool                    `json:"is_value_read_only"`
-	CreatedBy               *AsanaEntity            `json:"created_by"`
-	PeopleValue             *[]AsanaEntity          `json:"people_value"`    // Only relevant for custom fields of type "people"
-	ReferenceValue          *AsanaResourceReference `json:"reference_value"` // Only relevant for custom fields of type "reference"
-	HtmlTextValue           *string                 `json:"html_text_value"`
-	PrivacySetting          *string                 `json:"privacy_setting"`      // public_with_guests public private
-	DefaultAccessLevel      *string                 `json:"default_access_level"` // admin editor user
-	ResourceSubtype         string                  `json:"resource_subtype"`     // text enum multi_enum number date people reference
+	GID                     string             `json:"gid"`
+	ResouceType             string             `json:"resource_type"`
+	Name                    string             `json:"name"`                //Name of the custom field
+	Type                    *string            `json:"type"`                //Deprecated: new integrations should prefer the resource_subtype field
+	EnumOptions             *[]AsanaEnumOption `json:"enum_options"`        //Allowed options for an enum type field
+	Enabled                 bool               `json:"enabled"`             //Whether the custom field is enabled or not
+	RepresentationType      string             `json:"representation_type"` //text enum multi_enum number date people formula custom_id reference
+	IdPrefix                *string            `json:"id_prefix"`           //This field is the unique custom ID string for the custom field.
+	InputRestrictions       *[]string          `json:"input_restrictions"`  //Only relevant for custom fields of type reference; task project portfolio goal team record note customrecordtype commandticket serviceticket contact release article page meeting artifact
+	IsFormulaField          bool               `json:"is_formula_field"`
+	IsLookupField           bool               `json:"is_lookup_field"`
+	DateValue               *AsanaDateValue    `json:"date_value"`             // Only relevant for custom fields of type "date"
+	EnumValue               *AsanaEnumOption   `json:"enum_value"`             //Only relevant for custom fields of type "enum"
+	MultiEnumValues         *[]AsanaEnumOption `json:"multi_enum_values"`      // Only relevant for "enum"
+	NumberValue             *float64           `json:"number_value"`           // Only relevant for "number"
+	TextValue               *string            `json:"text_value"`             //Only relevant for "text"
+	DisplayValue            *string            `json:"display_value"`          // String that is set for whatever value is in use
+	Description             *string            `json:"description"`            //Description of the field (opt-in)
+	Precision               *int32             `json:"precision"`              //Only relevant for "number" - round decimal to this many dp
+	Format                  *string            `json:"format"`                 // currency identifier percentage custom duration none
+	CurrencyCode            *string            `json:"currency_code"`          // ISO 4217 currency code, only relevant if the type is "currency"
+	CustomLabel             *string            `json:"custom_label"`           // This is the string that appears next to the custom field value. This will be null if the format is not custom.
+	CustomLabelPosition     *string            `json:"custom_label_position"`  // prefix suffix null
+	IsGlobalToWorkspace     bool               `json:"is_global_to_workspace"` //This flag describes whether this custom field is available to every container in the workspace. Before project-specific custom fields, this field was always true.
+	HasNotificationsEnabled bool               `json:"has_notifications_enabled"`
+	IsValueReadOnly         bool               `json:"is_value_read_only"`
+	CreatedBy               *AsanaEntity       `json:"created_by"`
+	PeopleValue             *[]AsanaEntity     `json:"people_value"`    // Only relevant for custom fields of type "people"
+	ReferenceValue          *[]AsanaEntity     `json:"reference_value"` // Only relevant for custom fields of type "reference"
+	HtmlTextValue           *string            `json:"html_text_value"`
+	PrivacySetting          *string            `json:"privacy_setting"`      // public_with_guests public private
+	DefaultAccessLevel      *string            `json:"default_access_level"` // admin editor user
+	ResourceSubtype         string             `json:"resource_subtype"`     // text enum multi_enum number date people reference
 }
 
 type AsanaTaskParent struct {
