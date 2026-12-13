@@ -91,3 +91,22 @@ func (c *AsanaClient) GetTask(taskGID string) (*AsanaTask, error) {
 	}
 	return &task.Data, nil
 }
+
+func (c *AsanaClient) GetProjectSections(projectGID string) (*[]AsanaEntity, error) {
+	urlPath := fmt.Sprintf("projects/%s/sections", projectGID)
+	response, err := c.sendRequest("GET", urlPath, nil)
+	if err != nil {
+		return nil, err
+	}
+	maybeServerError := response.GetError()
+	if maybeServerError != nil {
+		return nil, maybeServerError
+	}
+	var sections AsanaEntityListBody
+	err = json.Unmarshal([]byte(response.Body), &sections)
+	if err != nil {
+		log.Printf("invalid incoming data was %s", response.Body)
+		return nil, err
+	}
+	return &sections.Data, nil
+}

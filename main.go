@@ -2,6 +2,7 @@ package main
 
 import (
 	"flag"
+	"fmt"
 	"io"
 	"log"
 	"net/http"
@@ -28,7 +29,9 @@ func loadAccessKey() (string, error) {
 }
 
 func main() {
-	taskId := flag.String("task", "", "Task ID to load for testing")
+	action := flag.String("a", "", "Action to perform - get-task, list-sections")
+	taskId := flag.String("task", "", "Task ID to load")
+	projectId := flag.String("project", "", "Project ID to list")
 	flag.Parse()
 
 	accessKey, err := loadAccessKey()
@@ -39,13 +42,33 @@ func main() {
 	httpClient := &http.Client{}
 	asclient := asana.NewAsanaClient(httpClient, accessKey)
 
-	if *taskId == "" {
-		log.Fatal("you must specify a task GUID in --task")
+	switch *action {
+	case "get-task":
+		if *taskId == "" {
+			log.Fatal("you must specify a task GUID in --task")
+		}
+
+		task, err := asclient.GetTask(*taskId)
+		if err != nil {
+			log.Fatalf("Asana client error: %s", err)
+		}
+		spew.Dump(task)
+	case "list-sections":
+		if *projectId == "" {
+			log.Fatal("you must specify a project GUID in --project")
+		}
+
+		sections, err := asclient.GetProjectSections(*projectId)
+		if err != nil {
+			log.Fatalf("Asana client error: %s", err)
+		}
+
+		for _, s := range *sections {
+			fmt.Printf("- %s %s\n", s.GID, s.Name)
+		}
+		log.Printf("Got %d sections for project %s", len(*sections), *projectId)
+	default:
+		log.Fatal("You must use get-project or list-sections as the action")
 	}
 
-	task, err := asclient.GetTask(*taskId)
-	if err != nil {
-		log.Fatalf("Asana client error: %s", err)
-	}
-	spew.Dump(task)
 }

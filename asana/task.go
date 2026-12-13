@@ -157,3 +157,7 @@ type AsanaTask struct {
 type AsanaTaskBody struct {
 	Data AsanaTask `json:"data"`
 }
+
+type AsanaEntityListBody struct {
+	Data []AsanaEntity `json:"data"`
+}
