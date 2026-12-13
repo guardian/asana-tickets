@@ -29,9 +29,11 @@ func loadAccessKey() (string, error) {
 }
 
 func main() {
-	action := flag.String("a", "", "Action to perform - get-task, list-sections, test-add")
+	action := flag.String("a", "", "Action to perform - get-task, list-sections, test-add, load-data")
 	taskId := flag.String("task", "", "Task ID to load")
 	projectId := flag.String("project", "", "Project ID to list")
+	input := flag.String("input", "", "json file of tasks to input")
+	dryrun := flag.Bool("dry-run", false, "if set, don't make actual changes")
 	flag.Parse()
 
 	accessKey, err := loadAccessKey()
@@ -78,17 +80,58 @@ func main() {
 		if err != nil {
 			log.Fatalf("Could not prepare test task: %s", err)
 		}
-		response, err := asclient.CreateTask(newTask)
+		if !*dryrun {
+			response, err := asclient.CreateTask(newTask)
+			if err != nil {
+				log.Fatalf("Asana client error: %s", err)
+			}
+			var url string
+			if response.Url != nil {
+				url = *response.Url
+			} else {
+				url = "(no url provided)"
+			}
+			log.Printf("Card created with ID %s: %s", response.GID, url)
+		}
+	case "load-data":
+		data, err := LoadSummarisedContentJSON(*input)
 		if err != nil {
-			log.Fatalf("Asana client error: %s", err)
+			log.Fatalf("Could not load data summaries: %s", err)
 		}
-		var url string
-		if response.Url != nil {
-			url = *response.Url
+
+		cfg, err := LoadConfig("config.yaml")
+		if err != nil {
+			log.Fatalf("Could not load config: %s", err)
+		}
+		customFields := cfg.AssembleCustomFields()
+		projectIds := cfg.AssembleProjectIds()
+
+		tasks := make([]*asana.AsanaTaskRequest, len(*data))
+
+		for i, summ := range *data {
+			tasks[i], err = asana.NewTask(summ.TaskName, summ.TaskBody, true, customFields, projectIds)
+			if err != nil {
+				log.Fatalf("Could not convert summary %d into a task: %s", i, err)
+			}
+		}
+
+		if *dryrun {
+			spew.Dump(tasks)
 		} else {
-			url = "(no url provided)"
+			for _, newTask := range tasks {
+				response, err := asclient.CreateTask(newTask)
+				if err != nil {
+					log.Fatalf("Asana client error: %s", err)
+				}
+				var url string
+				if response.Url != nil {
+					url = *response.Url
+				} else {
+					url = "(no url provided)"
+				}
+				log.Printf("'%s': Card created with ID %s: %s", newTask.Name, response.GID, url)
+			}
 		}
-		log.Printf("Card created with ID %s: %s", response.GID, url)
 	default:
 		log.Fatal("You must use get-project or list-sections as the action")
 	}
