@@ -29,7 +29,7 @@ func loadAccessKey() (string, error) {
 }
 
 func main() {
-	action := flag.String("a", "", "Action to perform - get-task, list-sections")
+	action := flag.String("a", "", "Action to perform - get-task, list-sections, test-add")
 	taskId := flag.String("task", "", "Task ID to load")
 	projectId := flag.String("project", "", "Project ID to list")
 	flag.Parse()
@@ -67,6 +67,28 @@ func main() {
 			fmt.Printf("- %s %s\n", s.GID, s.Name)
 		}
 		log.Printf("Got %d sections for project %s", len(*sections), *projectId)
+	case "test-add":
+		cfg, err := LoadConfig("config.yaml")
+		if err != nil {
+			log.Fatalf("Could not load config: %s", err)
+		}
+		customFields := cfg.AssembleCustomFields()
+		projectIds := cfg.AssembleProjectIds()
+		newTask, err := asana.NewTask("Test task", "## Test task\n\nThis is a test to see if a card will arrive", true, customFields, projectIds)
+		if err != nil {
+			log.Fatalf("Could not prepare test task: %s", err)
+		}
+		response, err := asclient.CreateTask(newTask)
+		if err != nil {
+			log.Fatalf("Asana client error: %s", err)
+		}
+		var url string
+		if response.Url != nil {
+			url = *response.Url
+		} else {
+			url = "(no url provided)"
+		}
+		log.Printf("Card created with ID %s: %s", response.GID, url)
 	default:
 		log.Fatal("You must use get-project or list-sections as the action")
 	}

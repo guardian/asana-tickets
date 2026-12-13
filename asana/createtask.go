@@ -55,3 +55,33 @@ func (b *CustomFieldsBuilder) AddMultiEnumValue(fieldId string, enumValueIds []s
 func (b *CustomFieldsBuilder) AddEnumValue(fieldId string, enumValueId string) {
 	b.Value[fieldId] = enumValueId
 }
+
+func NewTask(name string, content string, contentIsMarkdown bool, customFields *CustomFieldsBuilder, projectIds []string) (*AsanaTaskRequest, error) {
+	var customFieldsValue map[string]any
+	if customFields != nil {
+		customFieldsValue = customFields.Value
+	}
+	var err error
+	var htmlContent string
+	// The docs say to fill either htmlnotes _or_ notes, not both
+	if contentIsMarkdown {
+		htmlContent, err = MarkdownToAsanaHTML([]byte(content))
+		if err != nil {
+			return nil, err
+		}
+	}
+	var textContent string
+	if !contentIsMarkdown {
+		textContent = content
+	}
+
+	return &AsanaTaskRequest{
+		Name:            name,
+		ResourceSubtype: "default_task",
+		ApprovalStatus:  "pending",
+		CustomFields:    customFieldsValue,
+		HTMLNotes:       htmlContent,
+		Notes:           textContent,
+		Projects:        projectIds,
+	}, nil
+}

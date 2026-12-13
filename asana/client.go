@@ -110,3 +110,27 @@ func (c *AsanaClient) GetProjectSections(projectGID string) (*[]AsanaEntity, err
 	}
 	return &sections.Data, nil
 }
+
+func (c *AsanaClient) CreateTask(req *AsanaTaskRequest) (*AsanaTask, error) {
+	urlPath := "tasks"
+	wrappedRequest := CreateTaskRequest{
+		Data: *req,
+	}
+	response, err := c.sendRequest("POST", urlPath, &wrappedRequest)
+	if err != nil {
+		return nil, err
+	}
+	maybeServerError := response.GetError()
+	if maybeServerError != nil {
+		contentJson, _ := json.Marshal(&wrappedRequest)
+		log.Printf("sent content was %s", string(contentJson))
+		return nil, maybeServerError
+	}
+	var newTask AsanaTaskBody
+	err = json.Unmarshal([]byte(response.Body), &newTask)
+	if err != nil {
+		log.Printf("invalid incoming data was %s", response.Body)
+		return nil, err
+	}
+	return &newTask.Data, nil
+}

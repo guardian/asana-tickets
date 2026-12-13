@@ -81,9 +81,12 @@ func (c *Config) AssembleCustomFields() *asana.CustomFieldsBuilder {
 			case "enum":
 				b.AddEnumValue(setup.FieldId, setup.Value.GUID)
 			case "multi_enum":
-				b.AddMultiEnumValue(setup.FieldId, []string{setup.Value.GUID})
+				b.AddEnumValue(setup.FieldId, setup.Value.GUID)
+				//b.AddMultiEnumValue(setup.FieldId, []string{setup.Value.GUID})
 			case "text":
 				b.AddTextValue(setup.FieldId, setup.Value.Name)
+			case "reference":
+				b.AddTextValue(setup.FieldId, setup.Value.GUID)
 			default:
 				log.Fatalf("Unknown or unsupported field type in your definitions: %s. Please check", fieldDef.FieldType)
 			}
@@ -92,4 +95,13 @@ func (c *Config) AssembleCustomFields() *asana.CustomFieldsBuilder {
 		}
 	}
 	return b
+}
+
+func (c *Config) AssembleProjectIds() []string {
+	projectIds := make([]string, len(c.NewCards.Memberships))
+
+	for i, m := range c.NewCards.Memberships {
+		projectIds[i] = m.ProjectId
+	}
+	return projectIds
 }
