@@ -8,6 +8,7 @@ import (
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
 	"github.com/yuin/goldmark/extension"
+	east "github.com/yuin/goldmark/extension/ast"
 	"github.com/yuin/goldmark/renderer"
 	"github.com/yuin/goldmark/renderer/html"
 	"github.com/yuin/goldmark/util"
@@ -22,6 +23,16 @@ func (r *asanaRenderer) RegisterFuncs(reg renderer.NodeRendererFuncRegisterer) {
 	reg.Register(ast.KindFencedCodeBlock, r.renderCodeBlock)
 	reg.Register(ast.KindCodeBlock, r.renderCodeBlock)
 	reg.Register(ast.KindText, r.renderText)
+
+	// Lists without stray newlines between container tags
+	reg.Register(ast.KindList, r.renderList)
+	reg.Register(ast.KindListItem, r.renderListItem)
+
+	// Asana-compatible tables (<table>, <tr>, <td> only)
+	reg.Register(east.KindTable, r.renderTable)
+	reg.Register(east.KindTableHeader, r.renderTableRow)
+	reg.Register(east.KindTableRow, r.renderTableRow)
+	reg.Register(east.KindTableCell, r.renderTableCell)
 }
 
 // Replace <p> with newlines, avoiding stray blank lines inside <li>
@@ -98,6 +109,68 @@ func (r *asanaRenderer) renderText(w util.BufWriter, source []byte, n ast.Node, 
 		// Asana renders \n as a visible line break.
 		// Use " " for standard Markdown wrapping, or "\n" to preserve single newlines.
 		_, _ = w.WriteString(" ")
+	}
+	return ast.WalkContinue, nil
+}
+
+func (r *asanaRenderer) renderList(w util.BufWriter, source []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
+	list := n.(*ast.List)
+	tag := "ul"
+	if list.IsOrdered() {
+		tag = "ol"
+	}
+	if entering {
+		_, _ = fmt.Fprintf(w, "<%s>", tag)
+	} else {
+		_, _ = fmt.Fprintf(w, "</%s>", tag)
+		if n.Parent() == nil || n.Parent().Kind() != ast.KindListItem {
+			_, _ = w.WriteString("\n")
+		}
+	}
+	return ast.WalkContinue, nil
+}
+
+func (r *asanaRenderer) renderListItem(w util.BufWriter, source []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
+	if entering {
+		_, _ = w.WriteString("<li>")
+	} else {
+		_, _ = w.WriteString("</li>")
+	}
+	return ast.WalkContinue, nil
+}
+
+func (r *asanaRenderer) renderTable(w util.BufWriter, source []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
+	if entering {
+		_, _ = w.WriteString("<table>")
+	} else {
+		_, _ = w.WriteString("</table>\n")
+	}
+	return ast.WalkContinue, nil
+}
+
+func (r *asanaRenderer) renderTableRow(w util.BufWriter, source []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
+	if entering {
+		_, _ = w.WriteString("<tr>")
+	} else {
+		_, _ = w.WriteString("</tr>")
+	}
+	return ast.WalkContinue, nil
+}
+
+func (r *asanaRenderer) renderTableCell(w util.BufWriter, source []byte, n ast.Node, entering bool) (ast.WalkStatus, error) {
+	isHeader := n.Parent() != nil && n.Parent().Kind() == east.KindTableHeader
+	if entering {
+		if isHeader {
+			_, _ = w.WriteString("<td><strong>")
+		} else {
+			_, _ = w.WriteString("<td>")
+		}
+	} else {
+		if isHeader {
+			_, _ = w.WriteString("</strong></td>")
+		} else {
+			_, _ = w.WriteString("</td>")
+		}
 	}
 	return ast.WalkContinue, nil
 }
