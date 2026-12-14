@@ -1,2 +1,5 @@
 access-token
 asana-tickets
+*.yaml
+*.json
+*.txt

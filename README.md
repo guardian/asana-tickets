@@ -2,6 +2,11 @@
 
 A simple CLI to allow for automated creation of Asana tickets from external reports.
 
+## Building the app
+
+You'll need a recent (1.27-ish) version of Go - https://go.dev/.  Once you have this, simply clone the source
+and run `go build` to get an executable for your platform.
+
 ## Setting up the app
 
 Before you can use the app, you must acquire a Personal Access Token from Asana - see https://developers.asana.com/docs/personal-access-token.  PATs normally expire after 90 days.
